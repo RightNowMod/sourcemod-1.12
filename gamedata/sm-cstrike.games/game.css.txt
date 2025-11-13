@@ -33,8 +33,9 @@
 			"ClanTagOffset"
 			{
 				"windows64"	"29"
-				"linux64"	"8"
-				/* "linux64"	"6792" */
+				"linux64"	"6792"
+				/* Old value: "linux64"	"8" */
+				/* Even older: "linux64"	"6792" */
 			}
 			//Offset into CheckWinLimit to find CT team score offset from gamerules. For windows this is an offset into CCSGameRules::Think
 			"CTTeamScoreOffset"
@@ -138,11 +139,19 @@
 			}
 			// String: "Team \"CT\" triggered \"Intermission_Win_Limit\"\n"
 			// Note: Function got inlined on windows inside CCSGameRules::Think
+			// CS-MOS uses CTeamplayRoundBasedRules::CheckWinLimit(bool) instead
 			"CheckWinLimit"
 			{
 				"library"	"server"
 				"windows64"	"\x48\x89\x5C\x24\x08\x48\x89\x74\x24\x10\x57\x48\x83\xEC\x20\x48\x8B\x05\x52\x19\x7D\x00"
-				"linux64"		"@_ZN12CCSGameRules13CheckWinLimitEv"
+				"linux64"		"@_ZN24CTeamplayRoundBasedRules13CheckWinLimitEb"
+			}
+			// GetGlobalTeam - used by CheckWinLimit to get CTeam objects
+			// Returns CTeam* for a given team index
+			"GetGlobalTeam"
+			{
+				"library"	"server"
+				"linux64"		"@_Z13GetGlobalTeami"
 			}
 			// [Windwos] Search string: "#Hint_you_are_the_vip", you will find function: void CCSPlayer::Spawn(). From the top, look 4th ´call´ instruction, that should be = void CCSPlayer::SetModelFromClass( void )
 			// github post: https://github.com/alliedmodders/sourcemod/pull/2289#issuecomment-2692650409

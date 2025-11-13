@@ -526,60 +526,34 @@ static cell_t CS_SetTeamScore(IPluginContext *pContext, const cell_t *params)
 		return pContext->ThrowNativeError("SDKTools interface is outdated. CS_SetTeamScore native disabled.");
 	}
 
-	static void *addr;
-	if (!addr)
+	// CS-MOS: 使用 GetGlobalTeam + 直接设置 m_iScore
+	static void *getGlobalTeamFunc = nullptr;
+	static int teamScoreOffset = 0x534; // 从反汇编提取的偏移
+	
+	if (!getGlobalTeamFunc)
 	{
-		if (!g_pGameConf->GetMemSig("CheckWinLimit", &addr) || !addr)
+		// 直接从 gamedata 获取 GetGlobalTeam
+		if (!g_pGameConf->GetMemSig("GetGlobalTeam", &getGlobalTeamFunc) || !getGlobalTeamFunc)
 		{
-			return pContext->ThrowNativeError("Failed to locate CheckWinLimit function");
+			return pContext->ThrowNativeError("Failed to locate GetGlobalTeam function");
 		}
 	}
-
-	static int ctTeamOffsetOffset = -1;
-	static int ctTeamOffset;
-
-	static int tTeamOffsetOffset = -1;
-	static int tTeamOffset;
-
-	if (ctTeamOffsetOffset == -1)
+	
+	// 调用 GetGlobalTeam(team)
+	typedef void* (*GetGlobalTeam_t)(int);
+	GetGlobalTeam_t GetGlobalTeam = (GetGlobalTeam_t)getGlobalTeamFunc;
+	void *teamObj = GetGlobalTeam(params[1]);
+	
+	if (!teamObj)
 	{
-		if (!g_pGameConf->GetOffset("CTTeamScoreOffset", &ctTeamOffsetOffset))
-		{
-			ctTeamOffsetOffset = -1;
-			return pContext->ThrowNativeError("Unable to find CTTeamOffset gamedata");
-		}
-
-		ctTeamOffset = *(int *)((intptr_t)addr + ctTeamOffsetOffset);
+		return pContext->ThrowNativeError("GetGlobalTeam(%d) returned NULL", params[1]);
 	}
-
-	if (tTeamOffsetOffset == -1)
-	{
-		if (!g_pGameConf->GetOffset("TTeamScoreOffset", &tTeamOffsetOffset))
-		{
-			tTeamOffsetOffset = -1;
-			return pContext->ThrowNativeError("Unable to find CTTeamOffset gamedata");
-		}
-
-		tTeamOffset = *(int *)((intptr_t)addr + tTeamOffsetOffset);
-	}
-
-	void *gamerules = g_pSDKTools->GetGameRules();
-	if (gamerules == NULL)
-	{
-		return pContext->ThrowNativeError("GameRules not available. CS_SetTeamScore native disabled.");
-	}
-
-	if (params[1] == 3)
-	{
-		*(int16_t *)((intptr_t)gamerules+ctTeamOffset) = params[2];
-		return 1;
-	}
-	else if (params[1] == 2)
-	{
-		*(int16_t *)((intptr_t)gamerules+tTeamOffset) = params[2];
-		return 1;
-	}
-	return pContext->ThrowNativeError("Invalid team index passed (%i).", params[1]);
+	
+	// 直接设置 m_iScore
+	int oldScore = *(int *)((unsigned char *)teamObj + teamScoreOffset);
+	*(int *)((unsigned char *)teamObj + teamScoreOffset) = params[2];
+	
+	return 1;
 }
 
 static cell_t CS_GetTeamScore(IPluginContext *pContext, const cell_t *params)
@@ -594,58 +568,43 @@ static cell_t CS_GetTeamScore(IPluginContext *pContext, const cell_t *params)
 		return pContext->ThrowNativeError("SDKTools interface is outdated. CS_GetTeamScore native disabled.");
 	}
 
-	static void *addr;
-	if (!addr)
+	// CS-MOS: 使用 GetGlobalTeam + CTeam::GetScore() 虚函数
+	static void *getGlobalTeamFunc = nullptr;
+	
+	if (!getGlobalTeamFunc)
 	{
-		if (!g_pGameConf->GetMemSig("CheckWinLimit", &addr) || !addr)
+		// 直接从 gamedata 获取 GetGlobalTeam
+		if (!g_pGameConf->GetMemSig("GetGlobalTeam", &getGlobalTeamFunc) || !getGlobalTeamFunc)
 		{
-			return pContext->ThrowNativeError("Failed to locate CheckWinLimit function");
+			return pContext->ThrowNativeError("Failed to locate GetGlobalTeam function");
 		}
 	}
-
-	static int ctTeamOffsetOffset = -1;
-	static int ctTeamOffset;
-
-	static int tTeamOffsetOffset = -1;
-	static int tTeamOffset;
-
-	if (ctTeamOffsetOffset == -1)
+	
+	// 调用 GetGlobalTeam(team)
+	typedef void* (*GetGlobalTeam_t)(int);
+	GetGlobalTeam_t GetGlobalTeam = (GetGlobalTeam_t)getGlobalTeamFunc;
+	void *teamObj = GetGlobalTeam(params[1]);
+	
+	if (!teamObj)
 	{
-		if (!g_pGameConf->GetOffset("CTTeamScoreOffset", &ctTeamOffsetOffset))
-		{
-			ctTeamOffsetOffset = -1;
-			return pContext->ThrowNativeError("Unable to find CTTeamOffset gamedata");
-		}
-
-		ctTeamOffset = *(int *)((intptr_t)addr + ctTeamOffsetOffset);
+		return pContext->ThrowNativeError("GetGlobalTeam(%d) returned NULL", params[1]);
 	}
-
-	if (tTeamOffsetOffset == -1)
+	
+	// 读取虚表指针
+	void **vtable = *(void ***)teamObj;
+	
+	if (!vtable)
 	{
-		if (!g_pGameConf->GetOffset("TTeamScoreOffset", &tTeamOffsetOffset))
-		{
-			tTeamOffsetOffset = -1;
-			return pContext->ThrowNativeError("Unable to find CTTeamOffset gamedata");
-		}
-
-		tTeamOffset = *(int *)((intptr_t)addr + tTeamOffsetOffset);
+		return pContext->ThrowNativeError("CTeam object has NULL vtable");
 	}
-
-	void *gamerules = g_pSDKTools->GetGameRules();
-	if (gamerules == NULL)
-	{
-		return pContext->ThrowNativeError("GameRules not available. CS_GetTeamScore native disabled.");
-	}
-
-	if (params[1] == 3)
-	{
-		return *(int16_t *)((intptr_t)gamerules+ctTeamOffset);
-	}
-	else if (params[1] == 2)
-	{
-		return *(int16_t *)((intptr_t)gamerules+tTeamOffset);
-	}
-	return pContext->ThrowNativeError("Invalid team index passed (%i).", params[1]);
+	
+	// 调用 CTeam::GetScore() 虚函数（虚表偏移 0x6c0）
+	typedef int (*GetScore_t)(void *thisptr);
+	GetScore_t GetScore = (GetScore_t)vtable[0x6c0 / sizeof(void *)];
+	
+	int score = GetScore(teamObj);
+	
+	return score;
 }
 
 static cell_t CS_IsValidWeaponID(IPluginContext *pContext, const cell_t *params)
@@ -807,18 +766,46 @@ static cell_t CS_GetClientClanTag(IPluginContext *pContext, const cell_t *params
 		return pContext->ThrowNativeError("Client index %d is not valid", params[1]);
 	}
 
-	static int tagOffsetOffset = -1;
-	static int tagOffset;
+	static int tagOffset = -1;
 
-	if (tagOffsetOffset == -1)
+	if (tagOffset == -1)
 	{
-		if (!g_pGameConf->GetOffset("ClanTagOffset", &tagOffsetOffset))
+		// CS-MOS: 智能解析 SetClanTag 指令来提取 m_szClanTag 偏移
+		// 查找模式: lea rax, [rdi+offset] 或 mov [rdi+offset], ...
+		unsigned char *ptr = (unsigned char *)addr;
+		bool found = false;
+		
+		// 扫描前 200 字节
+		for (int i = 0; i < 200; i++)
 		{
-			tagOffsetOffset = -1;
-			return pContext->ThrowNativeError("Unable to find ClanTagOffset gamedata");
+			// 模式 1: lea rax, [rdi+offset]  (48 8D 87 xx xx xx xx)
+			if (ptr[i] == 0x48 && ptr[i+1] == 0x8D && ptr[i+2] == 0x87)
+			{
+				tagOffset = *(int *)(ptr + i + 3);
+				found = true;
+				break;
+			}
+			// 模式 2: mov rax, [rdi+offset]  (48 8B 87 xx xx xx xx)
+			else if (ptr[i] == 0x48 && ptr[i+1] == 0x8B && ptr[i+2] == 0x87)
+			{
+				tagOffset = *(int *)(ptr + i + 3);
+				found = true;
+				break;
+			}
+			// 模式 3: add rdi, offset (48 81 C7 xx xx xx xx)
+			else if (ptr[i] == 0x48 && ptr[i+1] == 0x81 && ptr[i+2] == 0xC7)
+			{
+				tagOffset = *(int *)(ptr + i + 3);
+				found = true;
+				break;
+			}
 		}
-
-		tagOffset = *(int *)((intptr_t)addr + tagOffsetOffset);
+		
+		if (!found)
+		{
+			tagOffset = -1;
+			return pContext->ThrowNativeError("Failed to extract ClanTag offset from SetClanTag");
+		}
 	}
 
 	size_t len;

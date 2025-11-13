@@ -541,7 +541,7 @@ SMCResult CGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 			/* Parse the offset... */
 			if (!m_Class.empty() && !m_Prop.empty())
 			{
-				logger->LogError("FindInSendTable %s,%s",m_Class.c_str(), m_Prop.c_str());
+				// logger->LogError("FindInSendTable %s,%s",m_Class.c_str(), m_Prop.c_str());
 				SendProp *pProp = gamehelpers->FindInSendTable(m_Class.c_str(), m_Prop.c_str());
 
 				if (pProp)
@@ -568,7 +568,7 @@ SMCResult CGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 	case PSTATE_GAMEDEFS_CRC:
 	case PSTATE_GAMEDEFS_SUPPORTED:
 		{
-			logger->LogError("PSTATE_GAMEDEFS_SUPPORTED");
+			//logger->LogError("PSTATE_GAMEDEFS_SUPPORTED");
 			if (!bShouldBeReadingDefault)
 			{
 				/* If we shouldn't read the rest of this section, set the ignore level. */
@@ -591,7 +591,7 @@ SMCResult CGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 		}
 	case PSTATE_GAMEDEFS_SIGNATURES_SIG:
 		{
-			logger->LogError("PSTATE_GAMEDEFS_SUPPORTED");
+			//logger->LogError("PSTATE_GAMEDEFS_SUPPORTED");
 			if (s_TempSig.library[0] == '\0')
 			{
 				/* assume server */
@@ -680,7 +680,7 @@ SMCResult CGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 		}
 	case PSTATE_GAMEDEFS_ADDRESSES_ADDRESS:
 		{
-			logger->LogError("PSTATE_GAMEDEFS_SUPPORTED");
+			//logger->LogError("PSTATE_GAMEDEFS_SUPPORTED");
 			m_ParseState = PSTATE_GAMEDEFS_ADDRESSES;
 
 			if (!m_Address.empty() && !m_AddressSignature.empty())
