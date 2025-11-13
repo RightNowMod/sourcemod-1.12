@@ -238,10 +238,49 @@ int GetClientAimTarget(edict_t *pEdict, bool only_players)  // crash
 	Ray_t ray;
 	ray.Init(eye_position, vec_end);
 
-	trace_t tr;
+	// 需要 16 字节对齐以匹配 CS-MOS 引擎的 trace_t 结构
+	ALIGN16 trace_t tr ALIGN16_POST;
+	memset(&tr, 0, sizeof(tr));
+	
 	CTraceFilterSimple simple(pEdict->GetIServerEntity());
 
-	enginetrace->TraceRay(ray, MASK_SOLID|CONTENTS_DEBRIS|CONTENTS_HITBOX, &simple, &tr); // crash this line
+	// [DEBUG] 对齐调试代码 - 已注释
+	// g_pSM->LogMessage(myself, "GetClientAimTarget: &tr=%p, alignment=%d", &tr, ((uintptr_t)&tr) % 16);
+	
+	enginetrace->TraceRay(ray, MASK_SOLID, NULL, &tr);
+	
+	// [DEBUG] TraceRay 后调试代码 - 已注释
+	// g_pSM->LogMessage(myself, "GetClientAimTarget: after TraceRay");
+	
+	// [DEBUG] 原始内存转储代码 - 已注释
+	// unsigned char *p = (unsigned char*)&tr;
+	// g_pSM->LogMessage(myself, "  Raw trace_t bytes:");
+	// char hexbuf[256];
+	// for (int i = 0; i < sizeof(tr); i += 16) {
+	// 	snprintf(hexbuf, sizeof(hexbuf), "    [%3d] %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x",
+	// 		i, p[i], p[i+1], p[i+2], p[i+3], p[i+4], p[i+5], p[i+6], p[i+7],
+	// 		p[i+8], p[i+9], p[i+10], p[i+11], p[i+12], p[i+13], p[i+14], p[i+15]);
+	// 	g_pSM->LogMessage(myself, "%s", hexbuf);
+	// }
+	
+	// [DEBUG] 手动字段解析代码 - 已注释
+	// float *fraction_at_32 = (float*)(p + 32);
+	// void **ent_at_80 = (void**)(p + 80);
+	// void **ent_at_88 = (void**)(p + 88);
+	// void **ent_at_96 = (void**)(p + 96);
+	// 
+	// g_pSM->LogMessage(myself, "  Manual parsing:");
+	// g_pSM->LogMessage(myself, "    fraction@32 = %f", *fraction_at_32);
+	// g_pSM->LogMessage(myself, "    m_pEnt@80 = %p", *ent_at_80);
+	// g_pSM->LogMessage(myself, "    m_pEnt@88 = %p", *ent_at_88);
+	// g_pSM->LogMessage(myself, "    m_pEnt@96 = %p", *ent_at_96);
+	// 
+	// g_pSM->LogMessage(myself, "  SDK structure says:");
+	// g_pSM->LogMessage(myself, "    tr.fraction=%f", tr.fraction);
+	// g_pSM->LogMessage(myself, "    tr.startpos=(%f,%f,%f)", tr.startpos.x, tr.startpos.y, tr.startpos.z);
+	// g_pSM->LogMessage(myself, "    tr.endpos=(%f,%f,%f)", tr.endpos.x, tr.endpos.y, tr.endpos.z);
+	// g_pSM->LogMessage(myself, "    tr.m_pEnt=%p", tr.m_pEnt);
+	// g_pSM->LogMessage(myself, "    tr.allsolid=%d, startsolid=%d", tr.allsolid, tr.startsolid);
 
 	if (tr.fraction == 1.0f || tr.m_pEnt == NULL)
 	{

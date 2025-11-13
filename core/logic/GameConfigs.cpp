@@ -108,7 +108,7 @@ struct TempSigInfo
 
 static bool DoesGameMatch(const char *value)
 {
-	logger->LogError("[SM-]DoesGameMatch: %s g_Game: %s", value,g_Game);
+	//logger->LogError("[SM-]DoesGameMatch: %s g_Game: %s", value,g_Game);
 
 #if defined PLATFORM_WINDOWS
 	if (strcasecmp(value, g_Game) == 0 ||
@@ -389,7 +389,7 @@ SMCResult CGameConfig::ReadSMC_NewSection(const SMCStates *states, const char *n
 
 SMCResult CGameConfig::ReadSMC_KeyValue(const SMCStates *states, const char *key, const char *value)
 {
-	logger->LogError("[SM-] ReadSMC_KeyValue: %s, %s", key, value);
+	//logger->LogError("[SM-] ReadSMC_KeyValue: %s, %s", key, value);
 	
 	if (m_IgnoreLevel)
 	{
@@ -505,7 +505,7 @@ SMCResult CGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 		return SMCResult_Continue;
 	}
 
-	logger->LogError("ReadSMC_LeavingSection: m_ParseState: %d", m_ParseState);
+	// logger->LogError("ReadSMC_LeavingSection: m_ParseState: %d", m_ParseState);
 	switch (m_ParseState)
 	{
 	case PSTATE_GAMES:
@@ -537,7 +537,7 @@ SMCResult CGameConfig::ReadSMC_LeavingSection(const SMCStates *states)
 		}
 	case PSTATE_GAMEDEFS_OFFSETS_OFFSET:
 		{
-			logger->LogError("PSTATE_GAMEDEFS_OFFSETS_OFFSET");
+			//logger->LogError("PSTATE_GAMEDEFS_OFFSETS_OFFSET");
 			/* Parse the offset... */
 			if (!m_Class.empty() && !m_Prop.empty())
 			{
@@ -959,7 +959,7 @@ bool CGameConfig::EnterFile(const char *file, char *error, size_t maxlength)
 
 	g_pSM->BuildPath(Path_SM, m_CurFile, sizeof(m_CurFile), "gamedata/%s", file);
 
-	logger->LogError("CGameConfig::EnterFile file: %s", file);
+	//logger->LogError("CGameConfig::EnterFile file: %s", file);
 
 	/* Initialize parse states */
 	m_IgnoreLevel = 0;
@@ -973,7 +973,7 @@ bool CGameConfig::EnterFile(const char *file, char *error, size_t maxlength)
 		{
 			continue;
 		}
-		logger->LogError("CGameConfig::EnterFile pengine: %s", pEngine[iter]);
+		//logger->LogError("CGameConfig::EnterFile pengine: %s", pEngine[iter]);
 		this->SetParseEngine(pEngine[iter]);
 		if ((err=textparsers->ParseSMCFile(m_CurFile, this, &state, error, maxlength))
 			!= SMCError_Okay)

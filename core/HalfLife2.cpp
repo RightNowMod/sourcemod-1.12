@@ -323,9 +323,9 @@ bool UTIL_FindInSendTable(SendTable *pTable,
 						  sm_sendprop_info_t *info,
 						  unsigned int offset)
 {
-	logger->LogError("UTIL_FindInSendTable property name we want to find:%s", name);
+	//logger->LogError("UTIL_FindInSendTable property name we want to find:%s", name);
 	int props = pTable->GetNumProps();
-	logger->LogError("UTIL_FindInSendTable property total count:%d", props);
+	//logger->LogError("UTIL_FindInSendTable property total count:%d", props);
 	for (int i = 0; i < props; i++)
 	{
 		SendProp *prop = pTable->GetProp(i);
@@ -348,12 +348,12 @@ bool UTIL_FindInSendTable(SendTable *pTable,
 		} */
 		const char *pname = prop->GetName();
 		if (pname == NULL) {
-			logger->LogError("get true offset of CUtlVector 1 flag:%d, pname is null", prop->GetFlags());
+			//logger->LogError("get true offset of CUtlVector 1 flag:%d, pname is null", prop->GetFlags());
 			continue;
 		}
 
 		SendTable *pInnerTable = prop->GetDataTable();
-		logger->LogError("get true offset of CUtlVector 1 flag:%d, pname: %s", prop->GetFlags(), pname);
+		//logger->LogError("get true offset of CUtlVector 1 flag:%d, pname: %s", prop->GetFlags(), pname);
 		if (pname && strcmp(name, pname) == 0)
 		{
 			
@@ -363,7 +363,7 @@ bool UTIL_FindInSendTable(SendTable *pTable,
 				
 				SendProp *pLengthProxy = pInnerTable->GetProp(0);
 				const char *ipname = pLengthProxy->GetName();
-				logger->LogError("get true offset of CUtlVector 2 flag:%d, ipname: %s", prop->GetFlags(), ipname);
+				//logger->LogError("get true offset of CUtlVector 2 flag:%d, ipname: %s", prop->GetFlags(), ipname);
 				if (ipname && strcmp(ipname, "lengthproxy") == 0 && pLengthProxy->GetExtraData())
 				{
 					info->prop = prop;
@@ -451,11 +451,11 @@ DataTableInfo *CHalfLife2::_FindServerClass(const char *classname)
 		ServerClass *sc = gamedll->GetAllServerClasses();
 		while (sc)
 		{
-			logger->LogError("_FindServerClass: %s", sc->GetName());
+			//logger->LogError("_FindServerClass: %s", sc->GetName());
 			if (strcmp(classname, sc->GetName()) == 0)
 			{
 				pInfo = new DataTableInfo(sc);
-				logger->LogError("_FindServerClass: match! %s", sc->GetName());
+				//logger->LogError("_FindServerClass: match! %s", sc->GetName());
 				m_Classes.insert(classname, pInfo);
 				break;
 			}
@@ -470,7 +470,7 @@ DataTableInfo *CHalfLife2::_FindServerClass(const char *classname)
 
 bool CHalfLife2::FindSendPropInfo(const char *classname, const char *offset, sm_sendprop_info_t *info)
 {
-	logger->LogError("CHalfLife2::FindSendPropInfo: classname:%s string offset(PropInfo.name): %s", classname, offset);
+	// logger->LogError("CHalfLife2::FindSendPropInfo: classname:%s string offset(PropInfo.name): %s", classname, offset);
 	DataTableInfo *pInfo;
 
 	if ((pInfo = _FindServerClass(classname)) == NULL)
@@ -486,13 +486,13 @@ bool CHalfLife2::FindSendPropInfo(const char *classname, const char *offset, sm_
 		bool found = UTIL_FindInSendTable(pInfo->sc->m_pTable, offset, &temp.info, 0); // crash here
 		temp.name = offset;
 
-		logger->LogError("is propinfo found? %d", found);
+		//logger->LogError("is propinfo found? %d", found);
 
 		pInfo->lookup.insert(offset, temp); // save to cache
 
 		if (found)
 		{
-			logger->LogError("propinfo found");
+			//logger->LogError("propinfo found");
 			*info = temp.info;
 		}
 
@@ -1164,7 +1164,7 @@ int CHalfLife2::ReferenceToIndex(cell_t entRef)
 
 cell_t CHalfLife2::EntityToBCompatRef(CBaseEntity *pEntity)
 {
-	logger->LogError("CHalfLife2::EntityToBCompatRef(CBaseEntity *pEntity) %p", pEntity);
+	// logger->LogError("CHalfLife2::EntityToBCompatRef(CBaseEntity *pEntity) %p", pEntity);
 	// return INVALID_EHANDLE_INDEX;
 	if (pEntity == NULL)// || reinterpret_cast<uintptr_t>(pEntity) == 0xFFFFFFFF) // 加上这个判断，才不崩溃，这个pEntity获取的值是-1，实体指针获取不了
 	{
@@ -1219,7 +1219,7 @@ int CHalfLife2::GetSendPropOffset(SendProp *prop)
 
 const char *CHalfLife2::GetEntityClassname(edict_t * pEdict)
 {
-	logger->LogError("CHalfLife2::GetEntityClassname");
+	//logger->LogError("CHalfLife2::GetEntityClassname");
 	if (pEdict == NULL || pEdict->IsFree())
 	{
 		return NULL;
@@ -1232,7 +1232,7 @@ const char *CHalfLife2::GetEntityClassname(edict_t * pEdict)
 	}
 	
 	CBaseEntity * pEntity = pUnk->GetBaseEntity();
-	logger->LogError("CHalfLife2::GetEntityClassname: pEntity: %p", pEntity);
+	//logger->LogError("CHalfLife2::GetEntityClassname: pEntity: %p", pEntity);
 	
 	if (pEntity == NULL)
 	{
@@ -1244,12 +1244,12 @@ const char *CHalfLife2::GetEntityClassname(edict_t * pEdict)
 
 const char *CHalfLife2::GetEntityClassname(CBaseEntity *pEntity)
 {
-	logger->LogError("CHalfLife2::GetEntityClassname2");
+	//logger->LogError("CHalfLife2::GetEntityClassname2");
 	static int offset = -1;
 	if (offset == -1)
 	{
 		CBaseEntity *pGetterEnt = ReferenceToEntity(0);
-		logger->LogError("CHalfLife2::GetEntityClassname: pGetterEnt: %p", pGetterEnt);
+		//logger->LogError("CHalfLife2::GetEntityClassname: pGetterEnt: %p", pGetterEnt);
 		if (pGetterEnt == NULL)
 		{
 			// If we don't have a world entity yet, we'll have to rely on the given entity
